@@ -73,6 +73,7 @@ Bugs solved.
 #define SQL_INVALID_HANDLE					(-1)
 #define SQL_FORM_LENGTH						(256)
 #define SQL_FORM_LENGTH_BIG					(1350)
+#define SQL_NULL_INT_VALUE					-65535
 #define SQL:: 	SQL_T
 #define SQL_Warning(%0)      				(printf("[MYSQL] - WARNING: " %0))
 #define SQL_Error(%0)        				(printf("[MYSQL] - ERROR: " %0))
@@ -915,7 +916,8 @@ static stock SQL::InsertIntEntry(handle, const field[], value)
 	if(SQL::upd_type[handle] != SQL::INSERT) return 0;
 	mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "`%s`,", field);
 	strcat(SQL::upd_query[handle], SQL::upd_form);
-	mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "'%i',", value);
+	if(value == SQL_NULL_INT_VALUE) mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "NULL,");
+	else mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "'%i',", value);
 	strcat(SQL::upd_query_2[handle], SQL::upd_form);
 	SQL::upd_datacount[handle]++;
 	return 1;
@@ -1930,7 +1932,8 @@ stock SQL::UpdateIntEntry(handle, const field[], value)
 	}
 	new MySQL:connectionhandle = SQL::upd_connectionHandle[handle];
 	if(SQL::upd_type[handle] != SQL::UPDATE && SQL::upd_type[handle] != SQL::TUPDATE) return 0;
-	mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "`%s`='%i',", field, value);
+	if(value == SQL_NULL_INT_VALUE) mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "`%s`=NULL,", field);
+	else mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "`%s`='%i',", field, value);
 	strcat(SQL::upd_query[handle], SQL::upd_form);
 	SQL::upd_datacount[handle]++;
 	return 1;
@@ -2170,7 +2173,8 @@ stock SQL::SetIntEntry(const table[], const field[], value, const column_where[]
 {
 	if(!table[0]) return 0;
 	if(!field[0]) return 0;
-	mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "UPDATE `%s` SET `%s`='%d' WHERE `%s`='%d' ", table, field, value, column_where, row_identifier);
+	if(value == SQL_NULL_INT_VALUE) mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "UPDATE `%s` SET `%s`=NULL WHERE `%s`='%d' ", table, field, column_where, row_identifier);
+	else mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "UPDATE `%s` SET `%s`='%d' WHERE `%s`='%d' ", table, field, value, column_where, row_identifier);
 	mysql_tquery(MySQL:connectionhandle, SQL::upd_form, "", "");
 	return 1;
 }
@@ -2179,7 +2183,8 @@ stock SQL::SetIntEntry2(const table[], const field[], value, const column_where[
 {
 	if(!table[0]) return 0;
 	if(!field[0]) return 0;
-	mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "UPDATE `%s` SET `%s`='%d' WHERE `%s`='%d'", table, field, value, column_where, row_identifier);
+	if(value == SQL_NULL_INT_VALUE) mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "UPDATE `%s` SET `%s`=NULL WHERE `%s`='%d'", table, field, column_where, row_identifier);
+	else mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "UPDATE `%s` SET `%s`='%d' WHERE `%s`='%d'", table, field, value, column_where, row_identifier);
 	if(!isnull(column_where2) && row_identifier2 != -1 && isnull(row_identifier3))
 	{
 		mysql_format(MySQL:connectionhandle, SQL::upd_form2, sizeof(SQL::upd_form2), " AND `%s`='%d'", column_where2, row_identifier2);
@@ -2228,7 +2233,8 @@ stock SQL::SetIntEntryEx(const table[], const field[], value, const column_where
 {
 	if(!table[0]) return 0;
 	if(!field[0]) return 0;
-	mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "UPDATE `%s` SET `%s`='%d' WHERE `%s`='%e' ", table, field, value, column_where, row_identifier);
+	if(value == SQL_NULL_INT_VALUE) mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "UPDATE `%s` SET `%s`=NULL WHERE `%s`='%e' ", table, field, value, column_where, row_identifier);
+	else mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "UPDATE `%s` SET `%s`='%d' WHERE `%s`='%e' ", table, field, value, column_where, row_identifier);
 	mysql_tquery(MySQL:connectionhandle, SQL::upd_form, "", "");
 	return 1;
 }
@@ -2237,7 +2243,8 @@ stock SQL::SetIntEntryEx2(const table[], const field[], value, const column_wher
 {
 	if(!table[0]) return 0;
 	if(!field[0]) return 0;
-	mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "UPDATE `%s` SET `%s`='%d' WHERE `%s`='%e'", table, field, value, column_where, row_identifier);
+	if(value == SQL_NULL_INT_VALUE) mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "UPDATE `%s` SET `%s`=NULL WHERE `%s`='%e'", table, field, value, column_where, row_identifier);
+	else mysql_format(MySQL:connectionhandle, SQL::upd_form, sizeof(SQL::upd_form), "UPDATE `%s` SET `%s`='%d' WHERE `%s`='%e'", table, field, value, column_where, row_identifier);
 	if(!isnull(column_where2) && !isnull(row_identifier2) && row_identifier3 == -1)
 	{
 		mysql_format(MySQL:connectionhandle, SQL::upd_form2, sizeof(SQL::upd_form2), " AND `%s`='%e'", column_where2, row_identifier2);
@@ -2252,7 +2259,6 @@ stock SQL::SetIntEntryEx2(const table[], const field[], value, const column_wher
 	mysql_tquery(MySQL:connectionhandle, SQL::upd_form, "", "");
 	return 1;
 }
-
 stock SQL::SetIntEntryEx3(const table[], const field[], const field_value[], value, const column_where[] = "", const row_identifier[] = "", MySQL:connectionhandle = MYSQL_DEFAULT_HANDLE)
 {
 	if(!table[0]) return 0;
