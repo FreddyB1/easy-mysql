@@ -1885,7 +1885,7 @@ stock SQL::ReadFloat(handle, const field[], &Float:dest, row = 0)
 {
 	if(!SQL::IsValidUpdatingSlot(handle))
 	{
-		SQL_Error("(SQL::ReadInt) Invalid handle. Make sure you opened the table first.");
+		SQL_Error("(SQL::ReadFloat) Invalid handle. Make sure you opened the table first.");
 		return 0;
 	}
 	if(SQL::upd_type[handle] == SQL::READ)
@@ -1906,7 +1906,7 @@ stock SQL::ReadString(handle, const field[], dest[], len = sizeof(dest), row = 0
 {
 	if(!SQL::IsValidUpdatingSlot(handle))
 	{
-		SQL_Error("(SQL::ReadInt) Invalid handle. Make sure you opened the table first.");
+		SQL_Error("(SQL::ReadString) Invalid handle. Make sure you opened the table first.");
 		return 0;
 	}
 	if(SQL::upd_type[handle] == SQL::READ)
@@ -1994,7 +1994,7 @@ stock SQL::WriteString(handle, const field[], const value[], bool: use_real_esca
 {
 	if(!SQL::IsValidUpdatingSlot(handle))
 	{
-		SQL_Error("(SQL::WriteFloat) Invalid handle. Make sure you used (SQL::Open) first.");
+		SQL_Error("(SQL::WriteString) Invalid handle. Make sure you used (SQL::Open) first.");
 		return 0;
 	}
 	switch(SQL::upd_type[handle])
