@@ -72,6 +72,7 @@ Bugs solved.
 #define SQL_MAX_INDEXES						(4)
 #define SQL_INVALID_HANDLE					(-1)
 #define SQL_FORM_LENGTH						(256)
+#define SQL_FORM_LENGTH_BIG					(1350)
 #define SQL:: 	SQL_T
 #define SQL_Warning(%0)      				(printf("[MYSQL] - WARNING: " %0))
 #define SQL_Error(%0)        				(printf("[MYSQL] - ERROR: " %0))
@@ -96,6 +97,7 @@ static stock
 	SQL::upd_increment_key[SQL_MAX_HANDLES][SQL_FORM_LENGTH],
 	SQL::upd_form[SQL_FORM_LENGTH],
 	SQL::upd_form2[SQL_FORM_LENGTH],
+	SQL::upd_form3[SQL_FORM_LENGTH_BIG],
 	SQL::upd_datacount[SQL_MAX_HANDLES],
 	SQL::qtypes:SQL::upd_type[SQL_MAX_HANDLES],
 	SQL::upd_pos[SQL_MAX_HANDLES],
