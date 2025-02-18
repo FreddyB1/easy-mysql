@@ -975,11 +975,13 @@ Actual functions
 
 #define SQL_TReadRetrievedRows(%0,%1) if(IsMultiReadHandleValid(%0)) if(cache_num_rows()) for(new %1 = 0; %1 < cache_num_rows(); %1++)
 
-stock SQL::cache_get_value_name_int(row_idx, const column_where[])
+stock SQL::cache_get_value_name_int(row_idx, const column_where[], &dest)
 {
-	new int = 0;
-	cache_get_value_name_int(row_idx, column_where, int);
-	return int;
+	new bool:is_null;
+	cache_is_value_name_null(row_idx, column_where, is_null);
+	if(!is_null) cache_get_value_name_int(row_idx, column_where, dest);
+	else dest = 0;
+	return 1;
 }
 stock Float:SQL::cache_get_value_name_float(row_idx, const column_where[])
 {
@@ -1283,7 +1285,7 @@ stock SQL::GetIntEntry(const table[], const field[], const column_where[] = "", 
 	if(result)
 	{
 	    cache_get_row_count(count);
-		if(count) cache_get_value_name_int(0, field, int);
+		if(count) SQL::cache_get_value_name_int(0, field, int);
 		cache_delete(result);
 	}
 	return int;
@@ -1312,7 +1314,7 @@ stock SQL::GetIntEntry2(const table[], const field[], const column_where[] = "",
 	if(result)
 	{
 	    cache_get_row_count(count);
-		if(count) cache_get_value_name_int(0, field, int);
+		if(count) SQL::cache_get_value_name_int(0, field, int);
 		cache_delete(result);
 	}
 	return int;
@@ -1648,10 +1650,7 @@ stock SQL::GetIntEntryEx(const table[], const field[], const column_where[] = ""
 	if(result)
 	{
 	    cache_get_row_count(count);
-		if(count == 1)
-		{
-			cache_get_value_name_int(0, field, int);
-		}
+		if(count == 1) SQL::cache_get_value_name_int(0, field, int);
 		else
 		{
 			int = -1;
@@ -1684,10 +1683,7 @@ stock SQL::GetIntEntryEx2(const table[], const field[], const column_where[] = "
 	if(result)
 	{
 	    cache_get_row_count(count);
-		if(count == 1)
-		{
-			cache_get_value_name_int(0, field, int);
-		}
+		if(count == 1) SQL::cache_get_value_name_int(0, field, int);
 		else
 		{
 			int = -1;
@@ -1745,10 +1741,7 @@ stock Float:SQL::GetFloatEntryEx2(const table[], const field[], const column_whe
 	if(result)
 	{
 	    cache_get_row_count(count);
-		if(count == 1)
-		{
-			cache_get_value_name_int(0, field, int);
-		}
+		if(count == 1) SQL::cache_get_value_name_int(0, field, int);
 		else
 		{
 			int = -1.0;
@@ -1869,12 +1862,12 @@ stock SQL::ReadInt(handle, const field[], &dest, row = 0)
 	}
 	if(SQL::upd_type[handle] == SQL::READ)
 	{
-		cache_get_value_name_int(0, field, dest);
+		SQL::cache_get_value_name_int(0, field, dest);
 		SQL::upd_datacount[handle]++;
 	}
 	else if(SQL::upd_type[handle] == SQL::CALLBACK)
 	{
-	    cache_get_value_name_int(row, field, dest);
+	    SQL::cache_get_value_name_int(row, field, dest);
 	    SQL::upd_datacount[handle]++;
 	}
 	else return 0;
@@ -1885,7 +1878,7 @@ stock SQL::ReadFloat(handle, const field[], &Float:dest, row = 0)
 {
 	if(!SQL::IsValidUpdatingSlot(handle))
 	{
-		SQL_Error("(SQL::ReadFloat) Invalid handle. Make sure you opened the table first.");
+		SQL_Error("(SQL::ReadInt) Invalid handle. Make sure you opened the table first.");
 		return 0;
 	}
 	if(SQL::upd_type[handle] == SQL::READ)
@@ -1906,7 +1899,7 @@ stock SQL::ReadString(handle, const field[], dest[], len = sizeof(dest), row = 0
 {
 	if(!SQL::IsValidUpdatingSlot(handle))
 	{
-		SQL_Error("(SQL::ReadString) Invalid handle. Make sure you opened the table first.");
+		SQL_Error("(SQL::ReadInt) Invalid handle. Make sure you opened the table first.");
 		return 0;
 	}
 	if(SQL::upd_type[handle] == SQL::READ)
@@ -1994,7 +1987,7 @@ stock SQL::WriteString(handle, const field[], const value[], bool: use_real_esca
 {
 	if(!SQL::IsValidUpdatingSlot(handle))
 	{
-		SQL_Error("(SQL::WriteString) Invalid handle. Make sure you used (SQL::Open) first.");
+		SQL_Error("(SQL::WriteFloat) Invalid handle. Make sure you used (SQL::Open) first.");
 		return 0;
 	}
 	switch(SQL::upd_type[handle])
@@ -2260,6 +2253,7 @@ stock SQL::SetIntEntryEx2(const table[], const field[], value, const column_wher
 	mysql_tquery(MySQL:connectionhandle, SQL::upd_form, "", "");
 	return 1;
 }
+
 stock SQL::SetIntEntryEx3(const table[], const field[], const field_value[], value, const column_where[] = "", const row_identifier[] = "", MySQL:connectionhandle = MYSQL_DEFAULT_HANDLE)
 {
 	if(!table[0]) return 0;
