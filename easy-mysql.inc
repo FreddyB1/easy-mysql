@@ -103,11 +103,11 @@ static stock
 	SQL::upd_pos[SQL_MAX_HANDLES],
 	Cache:SQL::ReadCache[SQL_MAX_HANDLES],
 	bool:SQL::upd_useautoincrement[SQL_MAX_HANDLES],
-    	SQL::primarykey[SQL_MAX_HANDLES][64],
+	SQL::primarykey[SQL_MAX_HANDLES][64],
 	SQL::engine[SQL_MAX_HANDLES][64],
 	SQL::charset[SQL_MAX_HANDLES][64],
-    	SQL::index_set[SQL_MAX_HANDLES][SQL_MAX_INDEXES],
-    	SQL::index[SQL_MAX_HANDLES][SQL_MAX_INDEXES][64],
+	SQL::index_set[SQL_MAX_HANDLES][SQL_MAX_INDEXES],
+	SQL::index[SQL_MAX_HANDLES][SQL_MAX_INDEXES][64],
 	SQL::isset_primarykey[SQL_MAX_HANDLES]
 ;
 
@@ -973,6 +973,13 @@ Actual functions
 
 #define SQL_TReadRetrievedRows(%0,%1) if(IsMultiReadHandleValid(%0)) if(cache_num_rows()) for(new %1 = 0; %1 < cache_num_rows(); %1++)
 
+stock SQL::cache_get_value_name(row_idx, const column_where[], dest[], max_len)
+{
+	new bool:is_null;
+	cache_is_value_name_null(row_idx, column_where, is_null);
+	if(!is_null) cache_get_value_name(row_idx, column_where, dest, max_len);
+	return 1;
+}
 stock SQL::cache_get_value_name_int(row_idx, const column_where[], &dest)
 {
 	new bool:is_null;
@@ -1402,7 +1409,7 @@ stock SQL::t_GetStringEntry(const table[], const field[], const column_where[] =
 	    cache_get_row_count(count);
 		if(count == 1)
 		{
-			cache_get_value_name(0, field, SQL::upd_form, sizeof(SQL::upd_form));
+			SQL::cache_get_value_name(0, field, SQL::upd_form, sizeof(SQL::upd_form));
 			cache_delete(result);
 		}
 		else
@@ -1429,7 +1436,7 @@ stock SQL::t_GetStringEntry2(const table[], const field[], const column_where[] 
 	    cache_get_row_count(count);
 		if(count == 1)
 		{
-			cache_get_value_name(0, field, SQL::upd_form, sizeof(SQL::upd_form));
+			SQL::cache_get_value_name(0, field, SQL::upd_form, sizeof(SQL::upd_form));
 			cache_delete(result);
 		}
 		else
@@ -1455,7 +1462,7 @@ stock SQL::GetStringEntry(const table[], const field[], const column_where[] = "
 	    cache_get_row_count(count);
 		if(count == 1)
 		{
-			cache_get_value_name(0, field, SQL::upd_form, sizeof(SQL::upd_form));
+			SQL::cache_get_value_name(0, field, SQL::upd_form, sizeof(SQL::upd_form));
 			strcpy(dest, SQL::upd_form, len);
 			cache_delete(result);
 		}
@@ -1493,7 +1500,7 @@ stock SQL::GetStringEntry2(const table[], const field[], const column_where[] = 
 	    cache_get_row_count(count);
 		if(count == 1)
 		{
-			cache_get_value_name(0, field, SQL::upd_form, sizeof(SQL::upd_form));
+			SQL::cache_get_value_name(0, field, SQL::upd_form, sizeof(SQL::upd_form));
 			strcpy(dest, SQL::upd_form, len);
 			cache_delete(result);
 		}
@@ -1520,7 +1527,7 @@ stock SQL::GetStringEntryEx(const table[], const field[], const column_where[] =
 	    cache_get_row_count(count);
 		if(count == 1)
 		{
-			cache_get_value_name(0, field, SQL::upd_form, sizeof(SQL::upd_form));
+			SQL::cache_get_value_name(0, field, SQL::upd_form, sizeof(SQL::upd_form));
 			strcpy(dest, SQL::upd_form, len);
 			cache_delete(result);
 		}
@@ -1558,7 +1565,7 @@ stock SQL::GetStringEntryEx2(const table[], const field[], const column_where[] 
 	    cache_get_row_count(count);
 		if(count == 1)
 		{
-			cache_get_value_name(0, field, SQL::upd_form, sizeof(SQL::upd_form));
+			SQL::cache_get_value_name(0, field, SQL::upd_form, sizeof(SQL::upd_form));
 			strcpy(dest, SQL::upd_form, len);
 			cache_delete(result);
 		}
@@ -1586,7 +1593,7 @@ stock SQL::t_GetStringEntryEx(const table[], const field[], const column_where[]
 	    cache_get_row_count(count);
 		if(count == 1)
 		{
-			cache_get_value_name(0, field, SQL::upd_form, sizeof(SQL::upd_form));
+			SQL::cache_get_value_name(0, field, SQL::upd_form, sizeof(SQL::upd_form));
 			cache_delete(result);
 		}
 		else
@@ -1624,7 +1631,7 @@ stock SQL::t_GetStringEntryEx2(const table[], const field[], const column_where[
 	    cache_get_row_count(count);
 		if(count == 1)
 		{
-			cache_get_value_name(0, field, SQL::upd_form, sizeof(SQL::upd_form));
+			SQL::cache_get_value_name(0, field, SQL::upd_form, sizeof(SQL::upd_form));
 			cache_delete(result);
 		}
 		else
@@ -1902,12 +1909,12 @@ stock SQL::ReadString(handle, const field[], dest[], len = sizeof(dest), row = 0
 	}
 	if(SQL::upd_type[handle] == SQL::READ)
 	{
-		cache_get_value_name(0, field, dest, len+1);
+		SQL::cache_get_value_name(0, field, dest, len+1);
 		SQL::upd_datacount[handle]++;
 	}
 	else if(SQL::upd_type[handle] == SQL::CALLBACK)
 	{
-        cache_get_value_name(row, field, dest, len+1);
+        SQL::cache_get_value_name(row, field, dest, len+1);
         SQL::upd_datacount[handle]++;
 	}
 	else return 0;
